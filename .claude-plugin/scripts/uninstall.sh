@@ -11,6 +11,9 @@
 #   3. Files in ~/.claude/commands and ~/.claude/agents whose name matches a
 #      Ruflo pattern AND whose content mentions ruflo or claude-flow. Files that
 #      don't mention either are never touched, even if the name looks similar.
+#
+# Read the dry-run list before using --yes. A file you wrote yourself is
+# removed if it mentions ruflo or claude-flow.
 set -u
 
 DRY_RUN=1
