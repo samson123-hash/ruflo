@@ -373,11 +373,57 @@ run_init() {
     echo ""
 }
 
+# Show exactly what this installer will change, and ask before changing it.
+# Pass --yes to skip the prompt. When there is no terminal to ask on (for
+# example `curl ... | bash` in a CI job), the plan is printed and the install
+# continues, so existing one-line installs keep working.
+ASSUME_YES=0
+for arg in "$@"; do
+    case "$arg" in
+        --yes|-y) ASSUME_YES=1 ;;
+    esac
+done
+
+confirm_plan() {
+    echo ""
+    echo -e "${BOLD}This installer will:${NC}"
+    if [ "$GLOBAL" = "1" ]; then
+        print_substep "Install the ruflo package globally (npm install -g ${PACKAGE})"
+    else
+        print_substep "Pre-install ruflo@${VERSION} for npx use (no global install)"
+    fi
+    if [ "$SETUP_MCP" = "1" ]; then
+        print_substep "Add a 'ruflo' MCP server entry to your Claude configuration"
+    fi
+    if [ "$RUN_INIT" = "1" ]; then
+        print_substep "Run 'ruflo init --yes' in this folder, which writes Ruflo files here"
+    fi
+    if [ "$RUN_DOCTOR" = "1" ]; then
+        print_substep "Run 'ruflo doctor' (read-only diagnostics)"
+    fi
+    print_substep "To undo: bash .claude-plugin/scripts/uninstall.sh (dry run by default)"
+    echo ""
+
+    if [ "$ASSUME_YES" = "1" ]; then
+        return 0
+    fi
+    if (exec 3</dev/tty) 2>/dev/null; then
+        printf "Continue? [y/N] " > /dev/tty
+        read -r answer < /dev/tty || answer=""
+        case "$answer" in
+            y|Y|yes|YES) return 0 ;;
+            *) echo "Install cancelled. Nothing was changed."; exit 0 ;;
+        esac
+    fi
+    return 0
+}
+
 # Main
 main() {
     print_banner
     check_requirements
     show_install_options
+    confirm_plan
     install_package
     verify_installation
     setup_mcp_server
