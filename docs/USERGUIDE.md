@@ -535,6 +535,13 @@ curl ... | bash -s -- --full
 
 The installer prints the changes it is about to make (a global npm install, a `ruflo` MCP entry for Claude, `ruflo init` files in the current folder) and asks you to confirm. Use `--yes` to skip the prompt. If there is no terminal to ask on, the plan is printed and the install continues.
 
+The prompt only appears when the script runs from a terminal. The one-line `curl ... | bash` command has no terminal to ask on, so it prints the plan and continues. To get the prompt, download the script first:
+
+```bash
+curl -fsSL https://cdn.jsdelivr.net/gh/ruvnet/ruflo@main/scripts/install.sh -o install.sh
+bash install.sh
+```
+
 #### Uninstall
 
 Run the uninstaller from a checkout of this repo. It is a dry run unless you pass `--yes`:
@@ -544,7 +551,7 @@ bash .claude-plugin/scripts/uninstall.sh          # shows what would be removed
 bash .claude-plugin/scripts/uninstall.sh --yes    # removes it
 ```
 
-It removes the `ruflo` MCP entry, the global `ruflo` npm package, and Claude command or agent files that mention ruflo or claude-flow. Files that don't mention either are left alone. It does not delete project folders created by `ruflo init` (such as `.claude-flow/` and `.swarm/`); delete those yourself if you want them gone.
+It removes the `ruflo` MCP entry, the global `ruflo` npm package, and Claude command or agent files that mention ruflo or claude-flow. Files that don't mention either are left alone. Before you pass `--yes`, read the dry-run list. A command or agent file is removed if it mentions ruflo or claude-flow, even one you wrote yourself, so check each name in the list. It does not delete project folders created by `ruflo init` (such as `.claude-flow/` and `.swarm/`); delete those yourself if you want them gone.
 
 #### npm/npx Install
 
